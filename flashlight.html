@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Browser Flashlight</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff; color: #151515; transition: background-color .15s ease; }
+    body.off { background: #151515; color: #fff; }
+    main { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+    .controls { width: min(100%, 340px); padding: 24px; border-radius: 22px; background: rgba(125,125,125,.14); backdrop-filter: blur(12px); text-align: center; }
+    h1 { font-size: 1.4rem; margin: 0 0 18px; }
+    button { font: inherit; cursor: pointer; border: 0; border-radius: 14px; padding: 13px 18px; }
+    #toggle { width: 100%; background: #151515; color: white; font-weight: 700; font-size: 1.1rem; }
+    .off #toggle { background: white; color: #151515; }
+    label { display: block; margin: 20px 0 8px; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: #555; }
+    #fullscreen { margin-top: 18px; background: rgba(125,125,125,.2); color: inherit; }
+    p { font-size: .8rem; opacity: .65; margin: 16px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="controls">
+      <h1>Browser Flashlight</h1>
+      <button id="toggle" type="button" aria-pressed="true">Turn off</button>
+      <label for="brightness">Brightness: <span id="level">100%</span></label>
+      <input id="brightness" type="range" min="10" max="100" value="100">
+      <button id="fullscreen" type="button">Full screen</button>
+      <p>Uses your screen as a light. Your device's screen brightness may also affect the result.</p>
+    </div>
+  </main>
+  <script>
+    const toggle = document.getElementById('toggle');
+    const slider = document.getElementById('brightness');
+    const level = document.getElementById('level');
+    const fullscreen = document.getElementById('fullscreen');
+    let on = true;
+    function update() {
+      document.body.classList.toggle('off', !on);
+      const value = Number(slider.value);
+      document.body.style.backgroundColor = on ? `rgb(${Math.round(255 * value / 100)}, ${Math.round(255 * value / 100)}, ${Math.round(255 * value / 100)})` : '#151515';
+      level.textContent = `${value}%`;
+      toggle.textContent = on ? 'Turn off' : 'Turn on';
+      toggle.setAttribute('aria-pressed', String(on));
+    }
+    toggle.addEventListener('click', () => { on = !on; update(); });
+    slider.addEventListener('input', update);
+    fullscreen.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch (error) { fullscreen.textContent = 'Full screen unavailable'; }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+    });
+    update();
+  </script>
+</body>
+</html>
